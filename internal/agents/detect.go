@@ -24,6 +24,7 @@ const (
 	agentCowork      AgentName = "cowork"
 	agentCursor      AgentName = "cursor"
 	agentCursorCLI   AgentName = "cursor-cli"
+	agentCursorCloud AgentName = "cursor-cloud"
 	agentKiro        AgentName = "kiro"
 	agentPi          AgentName = "pi"
 )
@@ -136,17 +137,27 @@ func detectWith(lookup func(string) (string, bool)) AgentName {
 		return agentClaudeCode
 	}
 
-	// Cursor
+	// Cursor Cloud Agent
 	// No first-party docs
-	// CURSOR_TRACE_ID (IDE) takes precedence over the Cursor CLI signal below.
-	if isSet("CURSOR_TRACE_ID") {
-		return agentCursor
+	// CURSOR_AGENT_SOCKET is set in Cursor Cloud Agent VMs. Cursor CLI also sets
+	// CURSOR_AGENT, so the socket (and bc- conversation IDs) are the signals
+	// that distinguish a cloud agent from local CLI.
+	if isSet("CURSOR_AGENT_SOCKET") || strings.HasPrefix(valueOf("CURSOR_CONVERSATION_ID"), "bc-") {
+		return agentCursorCloud
 	}
 
 	// Cursor CLI
 	// No first-party docs
+	// CURSOR_AGENT is a stronger "agent is driving gh" signal than
+	// CURSOR_TRACE_ID, which is also present in ordinary Cursor IDE terminals.
 	if isSet("CURSOR_AGENT") || valueOf("CURSOR_EXTENSION_HOST_ROLE") == "agent-exec" {
 		return agentCursorCLI
+	}
+
+	// Cursor IDE
+	// No first-party docs
+	if isSet("CURSOR_TRACE_ID") {
+		return agentCursor
 	}
 
 	// Single-source signals matched against one environment variable. These

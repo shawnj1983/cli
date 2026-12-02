@@ -189,6 +189,26 @@ func TestDetectWith(t *testing.T) {
 			wantAgent: "cursor",
 		},
 		{
+			name:      "CURSOR_AGENT_SOCKET detected as cursor-cloud",
+			env:       map[string]string{"CURSOR_AGENT_SOCKET": "/run/cursor/api.sock"},
+			wantAgent: "cursor-cloud",
+		},
+		{
+			name:      "CURSOR_CONVERSATION_ID with bc- prefix detected as cursor-cloud",
+			env:       map[string]string{"CURSOR_CONVERSATION_ID": "bc-76853ea2-d731-495e-8b09-5b171936f133"},
+			wantAgent: "cursor-cloud",
+		},
+		{
+			name:      "CURSOR_CONVERSATION_ID without bc- prefix is ignored",
+			env:       map[string]string{"CURSOR_CONVERSATION_ID": "local-thread-1"},
+			wantAgent: "",
+		},
+		{
+			name:      "cursor-cloud takes priority over CURSOR_AGENT",
+			env:       map[string]string{"CURSOR_AGENT_SOCKET": "/run/cursor/api.sock", "CURSOR_AGENT": "1"},
+			wantAgent: "cursor-cloud",
+		},
+		{
 			name:      "CURSOR_AGENT detected as cursor-cli",
 			env:       map[string]string{"CURSOR_AGENT": "1"},
 			wantAgent: "cursor-cli",
@@ -204,9 +224,9 @@ func TestDetectWith(t *testing.T) {
 			wantAgent: "",
 		},
 		{
-			name:      "CURSOR_TRACE_ID takes priority over CURSOR_AGENT",
+			name:      "CURSOR_AGENT takes priority over CURSOR_TRACE_ID",
 			env:       map[string]string{"CURSOR_TRACE_ID": "abc", "CURSOR_AGENT": "1"},
-			wantAgent: "cursor",
+			wantAgent: "cursor-cli",
 		},
 		{
 			name:      "TERM_PROGRAM kiro detected as kiro",
