@@ -102,3 +102,11 @@ For PR review, use [code-review](.github/skills/code-review/SKILL.md).
 For sandboxed reproductions with `ghmock`, use [ghmock](.github/skills/ghmock/SKILL.md).
 For authorized maintainer debt maintenance, use [tech-debt-burndown](.github/skills/tech-debt-burndown/SKILL.md).
 For terminal demonstration evidence, use [vhs-demo](.github/skills/vhs-demo/SKILL.md).
+
+## Cursor Cloud specific instructions
+
+Cursor Cloud Agent containers set `NO_COLOR=1`. The `AlecAivazis/survey` library honors this and strips ANSI color codes, so three color-assertion tests in `pkg/surveyext` (`Test_GhEditor_Prompt_skip`, `Test_GhEditor_Prompt_editorAppend`, `Test_GhEditor_Prompt_editorTruncate`) fail under the default `go test ./...`. This is an environment artifact, not a code defect. Run the suite with `NO_COLOR` unset for a clean result:
+
+```bash
+env -u NO_COLOR go test ./...
+```
